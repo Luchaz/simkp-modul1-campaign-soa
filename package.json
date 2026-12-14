@@ -1,0 +1,26 @@
+{
+  "name": "fp-simkp-modul1-kampanye-soa",
+  "version": "1.0.0",
+  "description": "Implementasi SOA Server-Side (Node.js + Express) dan Client-Side Web App untuk SIM-KP Modul 1: Manajemen Kampanye Pemasaran (NRP 6026261022)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node tests/run_api_tests.js"
+  },
+  "keywords": [
+    "SOA",
+    "REST-API",
+    "SIM-KP",
+    "Manajemen-Kampanye",
+    "Express",
+    "NodeJS",
+    "ITS"
+  ],
+  "author": "Muhammad Naufal Fawwaz Ramadhan (6026261022)",
+  "license": "MIT",
+  "dependencies": {
+    "cors": "^2.8.5",
+    "express": "^4.21.2",
+    "mysql2": "^3.11.5"
+  }
+}

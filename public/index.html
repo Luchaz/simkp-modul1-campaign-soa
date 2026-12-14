@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SIM-KP — Modul 1 Manajemen Kampanye Pemasaran</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <!-- SIDEBAR NAVIGATION -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-badge">KP</div>
+      <div>
+        <div class="brand-title">SIM-KP</div>
+        <div class="brand-sub">Sistem Konten Pemasaran</div>
+      </div>
+    </div>
+
+    <nav class="nav-section">
+      <div class="nav-label">Menu Operasional</div>
+      <a class="nav-item" href="#"><span>📊</span> Dasbor Tim</a>
+      <a class="nav-item active" href="/index.html"><span>📁</span> Manajemen Kampanye</a>
+      <a class="nav-item" href="#"><span>🗂️</span> Semua Tugas Konten</a>
+      <a class="nav-item" href="#"><span>📅</span> Kalender Editorial</a>
+
+      <div class="nav-label" style="margin-top: 20px;">Pengujian SOA</div>
+      <a class="nav-item" href="/api-tester.html"><span>⚡</span> REST API Tester Console</a>
+    </nav>
+
+    <div class="role-box">
+      <label for="roleSwitcher">Simulasi Peran Sesi (RBAC)</label>
+      <select id="roleSwitcher" class="role-select">
+        <option value="token-manager-simkp" data-name="Budi Santoso" data-role="Manager">Budi Santoso (Manager)</option>
+        <option value="token-creator-simkp" data-name="Rina Putri" data-role="Creator">Rina Putri (Creator)</option>
+      </select>
+    </div>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <div class="main-wrapper">
+    <header class="topbar">
+      <div class="breadcrumbs">
+        SIM-KP &nbsp;/&nbsp; Modul 1 &nbsp;/&nbsp; <strong>Manajemen Kampanye Pemasaran</strong>
+      </div>
+      <div class="topbar-right">
+        <a href="/api-tester.html" class="api-pill">SOA Server: localhost:3000/api/v1</a>
+        <div class="user-chip">
+          <div class="avatar" id="userAvatar">BS</div>
+          <span id="userLabel">Budi Santoso (Manager)</span>
+        </div>
+      </div>
+    </header>
+
+    <main class="content">
+      <div class="page-header">
+        <div>
+          <h1>Manajemen Kampanye Pemasaran</h1>
+          <p>Kelola perencanaan kampanye induk, periode pelaksanaan, target KPI, pemantauan tugas turunan, dan ekspor laporan.</p>
+        </div>
+        <button id="btnOpenCreate" class="btn btn-primary">+ Buat Kampanye Baru</button>
+      </div>
+
+      <!-- GLOBAL FEEDBACK BANNER -->
+      <div id="feedbackBanner" class="banner">
+        <div>
+          <span id="feedbackCode" class="status-tag">HTTP 200</span>
+          <span id="feedbackText">Operasi berhasil.</span>
+        </div>
+        <button class="btn btn-sm btn-secondary" onclick="hideBanner()">Tutup</button>
+      </div>
+
+      <!-- SUMMARY METRICS -->
+      <section class="metrics-grid">
+        <div class="metric-card">
+          <div class="metric-label">Total Kampanye</div>
+          <div class="metric-value blue" id="metricTotal">0</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">Kampanye Aktif</div>
+          <div class="metric-value green" id="metricAktif">0</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">Kampanye Nonaktif</div>
+          <div class="metric-value slate" id="metricNonaktif">0</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-label">Total Tugas Terkait</div>
+          <div class="metric-value" id="metricTasks">0</div>
+        </div>
+      </section>
+
+      <!-- DATA CARD -->
+      <section class="card">
+        <div class="toolbar">
+          <div class="filter-group">
+            <input
+              type="text"
+              id="searchInput"
+              class="input-text search-input"
+              placeholder="Cari nama kampanye atau target KPI..."
+            />
+            <select id="statusFilter" class="select-box">
+              <option value="">Semua Status</option>
+              <option value="Aktif">Status: Aktif</option>
+              <option value="Nonaktif">Status: Nonaktif</option>
+            </select>
+            <button id="btnFilter" class="btn btn-secondary">Terapkan Filter</button>
+          </div>
+          <div>
+            <span style="font-size: 12px; color: #64748b;" id="tableSummaryLabel">Memuat data...</span>
+          </div>
+        </div>
+
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th style="width: 55px;">ID</th>
+              <th>Nama Kampanye &amp; Deskripsi</th>
+              <th style="width: 170px;">Periode</th>
+              <th style="width: 190px;">Target KPI</th>
+              <th style="width: 165px;">Progres Tugas</th>
+              <th style="width: 105px;">Status</th>
+              <th style="width: 235px;">Aksi Layanan SOA</th>
+            </tr>
+          </thead>
+          <tbody id="campaignTableBody"></tbody>
+        </table>
+      </section>
+
+      <!-- LIVE CLIENT-SERVER SOA COMMUNICATION LOG -->
+      <section id="apiInspector" class="api-inspector">
+        <div class="api-inspector-header">
+          <span id="inspectorEndpoint">Log Komunikasi REST API Terakhir: GET /api/v1/campaigns</span>
+          <span id="inspectorStatus">HTTP 200 OK</span>
+        </div>
+        <pre id="inspectorPayload">Menunggu respons dari server SOA Node.js...</pre>
+      </section>
+    </main>
+  </div>
+
+  <!-- MODAL CREATE / EDIT CAMPAIGN -->
+  <div id="campaignModal" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="modalTitle">Buat Kampanye Pemasaran Baru</h2>
+        <button class="btn btn-sm btn-secondary" onclick="closeCampaignModal()">✕</button>
+      </div>
+      <form id="campaignForm" novalidate>
+        <div class="modal-body">
+          <div id="modalErrorBox" class="modal-error"></div>
+          <input type="hidden" id="editCampaignId" />
+
+          <div class="form-group">
+            <label for="inputNama">Nama Kampanye <span class="req">*</span></label>
+            <input
+              type="text"
+              id="inputNama"
+              class="input-text"
+              placeholder="Contoh: Kampanye Ramadhan 2027"
+            />
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="inputTglMulai">Tanggal Mulai <span class="req">*</span></label>
+              <input type="date" id="inputTglMulai" class="input-text" />
+            </div>
+            <div class="form-group">
+              <label for="inputTglSelesai">Tanggal Selesai <span class="req">*</span></label>
+              <input type="date" id="inputTglSelesai" class="input-text" />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="inputTargetKpi">Target KPI Kampanye <span class="req">*</span></label>
+            <input
+              type="text"
+              id="inputTargetKpi"
+              class="input-text"
+              placeholder="Contoh: 200.000 Reach & 1.500 Konversi"
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="inputDeskripsi">Deskripsi &amp; Brief Singkat</label>
+            <textarea
+              id="inputDeskripsi"
+              rows="3"
+              placeholder="Ringkasan objektif kampanye dan kanal distribusi utama..."
+            ></textarea>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="closeCampaignModal()">Batal</button>
+          <button type="submit" id="btnSubmitCampaign" class="btn btn-primary">Simpan Kampanye</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL DETAIL CAMPAIGN & CHILD TASKS (FR-CAM-03) -->
+  <div id="detailModal" class="modal-backdrop">
+    <div class="modal" style="max-width: 640px;">
+      <div class="modal-header">
+        <h2 id="detailTitle">Detail Kampanye</h2>
+        <button class="btn btn-sm btn-secondary" onclick="closeDetailModal()">✕</button>
+      </div>
+      <div class="modal-body" id="detailBody"></div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" onclick="closeDetailModal()">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL SAFE DELETE CONFIRMATION (FR-CAM-05) -->
+  <div id="deleteModal" class="modal-backdrop">
+    <div class="modal" style="max-width: 470px;">
+      <div class="modal-header">
+        <h2>Konfirmasi Penghapusan Kampanye</h2>
+        <button class="btn btn-sm btn-secondary" onclick="closeDeleteModal()">✕</button>
+      </div>
+      <div class="modal-body">
+        <div id="deleteModalError" class="modal-error"></div>
+        <p style="line-height: 1.55; color: #334155;">
+          Apakah Anda yakin ingin menghapus kampanye <strong id="deleteCampaignName"></strong>?
+          <br /><br />
+          <span style="font-size: 12.5px; color: #64748b;">
+            Layanan <code>DELETE /api/v1/campaign-ops/:id</code> akan memeriksa terlebih dahulu apakah masih terdapat tugas konten aktif pada kampanye ini.
+          </span>
+        </p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" onclick="closeDeleteModal()">Batal</button>
+        <button type="button" id="btnConfirmDelete" class="btn btn-danger">Ya, Hapus Kampanye</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

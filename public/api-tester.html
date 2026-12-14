@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>API Testing Client — SIM-KP Modul 1 Kampanye SOA</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', Inter, Arial, sans-serif;
+      background: #1c1c1c;
+      color: #e5e7eb;
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      font-size: 13px;
+    }
+    .top-header {
+      height: 44px;
+      background: #262626;
+      border-bottom: 1px solid #383838;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 18px;
+    }
+    .pm-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      color: #fff;
+    }
+    .pm-dot {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      background: #ff6c37;
+      color: #fff;
+      font-weight: 800;
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .workspace-shell {
+      display: flex;
+      flex: 1;
+      min-height: 0;
+    }
+    .collection-sidebar {
+      width: 310px;
+      background: #212121;
+      border-right: 1px solid #333;
+      padding: 14px 10px;
+      overflow-y: auto;
+    }
+    .col-title {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #9ca3af;
+      text-transform: uppercase;
+      padding: 0 8px 10px;
+      letter-spacing: 0.5px;
+    }
+    .preset-item {
+      padding: 9px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 4px;
+      border: 1px solid transparent;
+    }
+    .preset-item:hover { background: #2d2d2d; }
+    .preset-item.active {
+      background: #2f2f2f;
+      border-color: #ff6c37;
+    }
+    .m-badge {
+      font-size: 10.5px;
+      font-weight: 800;
+      width: 48px;
+      text-align: right;
+      font-family: Consolas, monospace;
+    }
+    .m-POST { color: #eab308; }
+    .m-GET { color: #22c55e; }
+    .m-DELETE { color: #f87171; }
+    .m-PATCH { color: #c084fc; }
+    .preset-label {
+      font-size: 12.2px;
+      color: #e5e7eb;
+      line-height: 1.3;
+    }
+    .main-pane {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      padding: 16px 20px;
+      gap: 12px;
+      min-width: 0;
+    }
+    .req-title-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .req-title-bar h2 {
+      font-size: 15px;
+      color: #f9fafb;
+    }
+    .url-bar {
+      display: flex;
+      gap: 8px;
+    }
+    .method-select {
+      background: #2b2b2b;
+      color: #facc15;
+      border: 1px solid #444;
+      border-radius: 6px;
+      padding: 9px 12px;
+      font-weight: 700;
+      font-family: Consolas, monospace;
+    }
+    .url-input {
+      flex: 1;
+      background: #2b2b2b;
+      color: #f9fafb;
+      border: 1px solid #444;
+      border-radius: 6px;
+      padding: 9px 14px;
+      font-family: Consolas, monospace;
+      font-size: 13px;
+    }
+    .send-btn {
+      background: #2563eb;
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      padding: 0 24px;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 13.5px;
+    }
+    .send-btn:hover { background: #1d4ed8; }
+    .panels-split {
+      display: grid;
+      grid-template-rows: 1fr 1.15fr;
+      gap: 12px;
+      flex: 1;
+      min-height: 0;
+    }
+    .editor-box {
+      background: #252526;
+      border: 1px solid #3a3a3a;
+      border-radius: 8px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .box-tabs {
+      background: #2d2d2d;
+      padding: 8px 14px;
+      border-bottom: 1px solid #3a3a3a;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      color: #d1d5db;
+    }
+    .tab-pill {
+      color: #fff;
+      font-weight: 700;
+      border-bottom: 2px solid #ff6c37;
+      padding-bottom: 4px;
+    }
+    .req-grid {
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      flex: 1;
+      min-height: 0;
+    }
+    .headers-col {
+      border-right: 1px solid #3a3a3a;
+      padding: 10px 12px;
+      font-family: Consolas, monospace;
+      font-size: 12px;
+    }
+    .headers-col label {
+      display: block;
+      color: #9ca3af;
+      margin-bottom: 5px;
+      font-size: 11px;
+    }
+    .headers-col input {
+      width: 100%;
+      background: #1e1e1e;
+      color: #93c5fd;
+      border: 1px solid #3f3f46;
+      padding: 6px 8px;
+      border-radius: 4px;
+      font-family: Consolas, monospace;
+      font-size: 11.5px;
+      margin-bottom: 10px;
+    }
+    textarea.json-input {
+      width: 100%;
+      height: 100%;
+      background: #1e1e1e;
+      color: #fde68a;
+      border: none;
+      padding: 12px 14px;
+      font-family: Consolas, 'Courier New', monospace;
+      font-size: 12.5px;
+      resize: none;
+      line-height: 1.45;
+    }
+    textarea.json-input:focus { outline: none; }
+    .res-meta {
+      display: flex;
+      gap: 14px;
+      align-items: center;
+      font-family: Consolas, monospace;
+      font-size: 12px;
+    }
+    .res-badge {
+      padding: 3px 9px;
+      border-radius: 4px;
+      font-weight: 700;
+    }
+    .res-ok { background: #14532d; color: #4ade80; border: 1px solid #22c55e; }
+    .res-err { background: #7f1d1d; color: #fca5a5; border: 1px solid #ef4444; }
+    pre.res-output {
+      flex: 1;
+      padding: 12px 16px;
+      overflow-y: auto;
+      font-family: Consolas, 'Courier New', monospace;
+      font-size: 12.5px;
+      line-height: 1.45;
+      color: #86efac;
+      background: #1e1e1e;
+    }
+    pre.res-output.err-text { color: #fca5a5; }
+  </style>
+</head>
+<body>
+  <header class="top-header">
+    <div class="pm-brand">
+      <div class="pm-dot">API</div>
+      <span>REST API Testing Client — Workspace: SIM-KP Modul 1 Manajemen Kampanye (NRP 6026261022)</span>
+    </div>
+    <div>
+      <a href="/index.html" style="color:#93c5fd; text-decoration:none; font-weight:600;">← Kembali ke Web App SIM-KP</a>
+    </div>
+  </header>
+
+  <div class="workspace-shell">
+    <aside class="collection-sidebar">
+      <div class="col-title">Collection: CampaignManagementService</div>
+      <div id="presetList"></div>
+    </aside>
+
+    <main class="main-pane">
+      <div class="req-title-bar">
+        <h2 id="activeScenarioTitle">Skenario 1 (SUCCESS - 201): Menambahkan Kampanye Baru yang Valid</h2>
+      </div>
+
+      <div class="url-bar">
+        <select id="reqMethod" class="method-select">
+          <option value="POST">POST</option>
+          <option value="GET">GET</option>
+          <option value="PUT">PUT</option>
+          <option value="PATCH">PATCH</option>
+          <option value="DELETE">DELETE</option>
+        </select>
+        <input id="reqUrl" class="url-input" value="http://localhost:3000/api/v1/campaign-ops/create" />
+        <button id="btnSend" class="send-btn">Send</button>
+      </div>
+
+      <div class="panels-split">
+        <!-- REQUEST PANE -->
+        <div class="editor-box">
+          <div class="box-tabs">
+            <span class="tab-pill">Headers &amp; Body (raw JSON)</span>
+            <span style="color:#9ca3af;">Content-Type: application/json</span>
+          </div>
+          <div class="req-grid">
+            <div class="headers-col">
+              <label>Authorization Header</label>
+              <input id="reqAuth" value="Bearer token-manager-simkp" />
+              <label>Content-Type Header</label>
+              <input value="application/json" readonly />
+            </div>
+            <textarea id="reqBody" class="json-input"></textarea>
+          </div>
+        </div>
+
+        <!-- RESPONSE PANE -->
+        <div class="editor-box">
+          <div class="box-tabs">
+            <span class="tab-pill">Response Body (JSON)</span>
+            <div class="res-meta">
+              <span>Status: <span id="resStatusBadge" class="res-badge res-ok">Ready</span></span>
+              <span id="resTime">Time: - ms</span>
+              <span id="resSize">Size: - B</span>
+            </div>
+          </div>
+          <pre id="resBody" class="res-output">// Klik tombol "Send" untuk mengirim HTTP Request ke server Node.js...</pre>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const PRESETS = [
+      {
+        id: 'tc1',
+        title: 'Test Case 1 (SUCCESS - 201): Menambahkan kampanye baru yang valid',
+        method: 'POST',
+        url: 'http://localhost:3000/api/v1/campaign-ops/create',
+        auth: 'Bearer token-manager-simkp',
+        body: {
+          nama: 'Kampanye Ramadhan 2027',
+          deskripsi: 'Kampanye promosi paket spesial Ramadhan lintas kanal digital.',
+          tglMulai: '2027-02-15',
+          tglSelesai: '2027-03-25',
+          targetKpi: '250.000 Reach & 2.000 Konversi'
+        }
+      },
+      {
+        id: 'tc2',
+        title: 'Test Case 2 (FAILED - 409): Duplikasi nama kampanye aktif',
+        method: 'POST',
+        url: 'http://localhost:3000/api/v1/campaign-ops/create',
+        auth: 'Bearer token-manager-simkp',
+        body: {
+          nama: 'Promo Akhir Tahun 2026',
+          deskripsi: 'Percobaan membuat kampanye dengan nama aktif yang sudah terdaftar.',
+          tglMulai: '2026-11-20',
+          tglSelesai: '2026-12-31',
+          targetKpi: '100.000 Reach'
+        }
+      },
+      {
+        id: 'tc3',
+        title: 'Test Case 3 (FAILED - 400): Tanggal selesai mendahului tanggal mulai',
+        method: 'POST',
+        url: 'http://localhost:3000/api/v1/campaign-ops/create',
+        auth: 'Bearer token-manager-simkp',
+        body: {
+          nama: 'Kampanye Flash Sale Q1',
+          deskripsi: 'Pengujian nilai batas tanggal tidak valid (tglSelesai < tglMulai).',
+          tglMulai: '2027-04-20',
+          tglSelesai: '2027-04-05',
+          targetKpi: '90.000 Impressions'
+        }
+      },
+      {
+        id: 'tc4',
+        title: 'Test Case 4 (FAILED - 403): Peran Creator mencoba membuat kampanye',
+        method: 'POST',
+        url: 'http://localhost:3000/api/v1/campaign-ops/create',
+        auth: 'Bearer token-creator-simkp',
+        body: {
+          nama: 'Kampanye Inisiatif Creator',
+          deskripsi: 'Uji kontrol akses RBAC pada peran Content Creator.',
+          tglMulai: '2027-05-01',
+          tglSelesai: '2027-05-31',
+          targetKpi: '50.000 Reach'
+        }
+      },
+      {
+        id: 'tc5',
+        title: 'Test Case 5 (FAILED - 409): Safe Delete ditolak karena ada tugas aktif',
+        method: 'DELETE',
+        url: 'http://localhost:3000/api/v1/campaign-ops/1',
+        auth: 'Bearer token-manager-simkp',
+        body: null
+      },
+      {
+        id: 'tc6',
+        title: 'Test Case 6 (SUCCESS - 200): Mengambil daftar kampanye beserta progres',
+        method: 'GET',
+        url: 'http://localhost:3000/api/v1/campaigns?status=Aktif',
+        auth: 'Bearer token-manager-simkp',
+        body: null
+      }
+    ];
+
+    const listEl = document.getElementById('presetList');
+    PRESETS.forEach((p, idx) => {
+      const div = document.createElement('div');
+      div.className = 'preset-item' + (idx === 0 ? ' active' : '');
+      div.dataset.id = p.id;
+      div.innerHTML = `<span class="m-badge m-${p.method}">${p.method}</span><span class="preset-label">${p.title}</span>`;
+      div.onclick = () => selectPreset(p.id);
+      listEl.appendChild(div);
+    });
+
+    function selectPreset(id) {
+      const p = PRESETS.find((x) => x.id === id);
+      if (!p) return;
+      document.querySelectorAll('.preset-item').forEach((el) => {
+        el.classList.toggle('active', el.dataset.id === id);
+      });
+      document.getElementById('activeScenarioTitle').textContent = p.title;
+      document.getElementById('reqMethod').value = p.method;
+      document.getElementById('reqUrl').value = p.url;
+      document.getElementById('reqAuth').value = p.auth;
+      document.getElementById('reqBody').value = p.body ? JSON.stringify(p.body, null, 2) : '';
+    }
+
+    async function sendRequest() {
+      const method = document.getElementById('reqMethod').value;
+      const rawUrl = document.getElementById('reqUrl').value.trim();
+      const auth = document.getElementById('reqAuth').value.trim();
+      const rawBody = document.getElementById('reqBody').value.trim();
+
+      const headers = { 'Content-Type': 'application/json' };
+      if (auth) headers['Authorization'] = auth;
+
+      const fetchOpts = { method, headers };
+      if (!['GET', 'HEAD'].includes(method) && rawBody) {
+        fetchOpts.body = rawBody;
+      }
+
+      const t0 = performance.now();
+      const res = await fetch(rawUrl, fetchOpts);
+      const elapsed = Math.max(1, Math.round(performance.now() - t0));
+      const text = await res.text();
+      const byteSize = new Blob([text]).size;
+
+      let formatted = text;
+      try {
+        formatted = JSON.stringify(JSON.parse(text), null, 2);
+      } catch (_e) {}
+
+      const badge = document.getElementById('resStatusBadge');
+      badge.textContent = `${res.status} ${res.statusText}`;
+      badge.className = 'res-badge ' + (res.ok ? 'res-ok' : 'res-err');
+      document.getElementById('resTime').textContent = `Time: ${elapsed} ms`;
+      document.getElementById('resSize').textContent = `Size: ${byteSize} B`;
+
+      const out = document.getElementById('resBody');
+      out.textContent = formatted;
+      out.className = 'res-output' + (res.ok ? '' : ' err-text');
+    }
+
+    document.getElementById('btnSend').addEventListener('click', sendRequest);
+
+    // Support URL query ?scenario=tc1&autorun=1 for instant automated test/screenshot
+    const params = new URLSearchParams(window.location.search);
+    const initialId = params.get('scenario') || 'tc1';
+    selectPreset(initialId);
+    if (params.get('autorun') === '1') {
+      setTimeout(sendRequest, 150);
+    }
+  </script>
+</body>
+</html>

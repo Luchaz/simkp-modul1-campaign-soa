@@ -1,0 +1,164 @@
+{
+  "info": {
+    "name": "SIM-KP Modul 1 Manajemen Kampanye SOA (6026261022 - Muhammad Naufal Fawwaz Ramadhan)",
+    "_postman_id": "a72c9f11-84b2-4e92-9f44-602626102201",
+    "description": "Koleksi pengujian REST API 4-Layer SOA untuk Tugas UAS Pengembangan dan Penerapan Sistem (PPS) — Modul 1 Manajemen Kampanye Pemasaran.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "1. [SUCCESS 201] Create Validated Campaign (POST /api/v1/campaign-ops/create)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer token-manager-simkp" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nama\": \"Kampanye Ramadhan 2027\",\n  \"deskripsi\": \"Kampanye promosi paket spesial Ramadhan lintas kanal digital.\",\n  \"tglMulai\": \"2027-02-15\",\n  \"tglSelesai\": \"2027-03-25\",\n  \"targetKpi\": \"250.000 Reach & 2.000 Konversi\"\n}"
+        },
+        "url": {
+          "raw": "http://localhost:3000/api/v1/campaign-ops/create",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "3000",
+          "path": ["api", "v1", "campaign-ops", "create"]
+        }
+      }
+    },
+    {
+      "name": "2. [FAILED 409] Create Duplicate Active Campaign Name",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer token-manager-simkp" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nama\": \"Promo Akhir Tahun 2026\",\n  \"deskripsi\": \"Percobaan membuat kampanye aktif duplikat.\",\n  \"tglMulai\": \"2026-11-20\",\n  \"tglSelesai\": \"2026-12-31\",\n  \"targetKpi\": \"100.000 Reach\"\n}"
+        },
+        "url": {
+          "raw": "http://localhost:3000/api/v1/campaign-ops/create",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "3000",
+          "path": ["api", "v1", "campaign-ops", "create"]
+        }
+      }
+    },
+    {
+      "name": "3. [FAILED 400] Create Campaign with Invalid Date Range (tglSelesai < tglMulai)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer token-manager-simkp" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nama\": \"Kampanye Flash Sale Q1\",\n  \"deskripsi\": \"Pengujian tanggal selesai mendahului tanggal mulai.\",\n  \"tglMulai\": \"2027-04-20\",\n  \"tglSelesai\": \"2027-04-05\",\n  \"targetKpi\": \"90.000 Impressions\"\n}"
+        },
+        "url": {
+          "raw": "http://localhost:3000/api/v1/campaign-ops/create",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "3000",
+          "path": ["api", "v1", "campaign-ops", "create"]
+        }
+      }
+    },
+    {
+      "name": "4. [FAILED 403] Create Campaign Rejected for Creator Role (RBAC)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer token-creator-simkp" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nama\": \"Kampanye Inisiatif Creator\",\n  \"deskripsi\": \"Uji pembatasan hak akses Creator.\",\n  \"tglMulai\": \"2027-05-01\",\n  \"tglSelesai\": \"2027-05-31\",\n  \"targetKpi\": \"50.000 Reach\"\n}"
+        },
+        "url": {
+          "raw": "http://localhost:3000/api/v1/campaign-ops/create",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "3000",
+          "path": ["api", "v1", "campaign-ops", "create"]
+        }
+      }
+    },
+    {
+      "name": "5. [FAILED 409] Safe Delete Rejected Due to Active Tasks (DELETE /api/v1/campaign-ops/1)",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          { "key": "Authorization", "value": "Bearer token-manager-simkp" }
+        ],
+        "url": {
+          "raw": "http://localhost:3000/api/v1/campaign-ops/1",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "3000",
+          "path": ["api", "v1", "campaign-ops", "1"]
+        }
+      }
+    },
+    {
+      "name": "6. [SUCCESS 200] Safe Delete Campaign with 0 Active Tasks (DELETE /api/v1/campaign-ops/3)",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          { "key": "Authorization", "value": "Bearer token-manager-simkp" }
+        ],
+        "url": {
+          "raw": "http://localhost:3000/api/v1/campaign-ops/3",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "3000",
+          "path": ["api", "v1", "campaign-ops", "3"]
+        }
+      }
+    },
+    {
+      "name": "7. [SUCCESS 200] Search & List Campaigns (GET /api/v1/campaigns)",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Authorization", "value": "Bearer token-manager-simkp" }
+        ],
+        "url": {
+          "raw": "http://localhost:3000/api/v1/campaigns?status=Aktif",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "3000",
+          "path": ["api", "v1", "campaigns"],
+          "query": [{ "key": "status", "value": "Aktif" }]
+        }
+      }
+    },
+    {
+      "name": "8. [SUCCESS 200] Export Campaign Report CSV (POST /api/v1/campaign-ops/1/export)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer token-manager-simkp" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"format\": \"CSV\"\n}"
+        },
+        "url": {
+          "raw": "http://localhost:3000/api/v1/campaign-ops/1/export",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "3000",
+          "path": ["api", "v1", "campaign-ops", "1", "export"]
+        }
+      }
+    }
+  ]
+}
