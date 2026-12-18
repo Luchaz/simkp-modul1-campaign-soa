@@ -5,7 +5,7 @@ Repositori ini merupakan implementasi *Server-Side* (**Node.js + Express.js**) d
 - **Nama Mahasiswa:** Muhammad Naufal Fawwaz Ramadhan
 - **NRP:** `6026261022`
 - **Departemen:** Sistem Informasi — Institut Teknologi Sepuluh Nopember (ITS)
-- **Modul Tanggung Jawab:** Modul 1 — Manajemen Kampanye Pemasaran (`FR-CAM-01` s.d. `FR-CAM-07`)
+- **Modul:** Modul 1 — Manajemen Kampanye Pemasaran (`FR-CAM-01` s.d. `FR-CAM-07`)
 
 ---
 
